@@ -7,3 +7,8 @@ API/vendor/
 *.db
 *.sqlite
 *.sqlite3
+
+# Local tooling / generated submission artefacts
+.buildx/
+submission/
+.tools/

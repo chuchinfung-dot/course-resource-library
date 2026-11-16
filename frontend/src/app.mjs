@@ -74,6 +74,20 @@ function updateAccountControls() {
   byId("logout-button").hidden = !loggedIn;
 }
 
+function clearSession() {
+  sessionStorage.removeItem(sessionKey);
+  state.user = null;
+  updateAccountControls();
+}
+
+function authenticatedErrorMessage(error) {
+  if (error?.status === 401 && state.user) {
+    clearSession();
+    return "登入已逾時，請重新登入。";
+  }
+  return error.message;
+}
+
 function canManage(resource) {
   return Boolean(
     state.user &&
@@ -200,7 +214,8 @@ async function loadResources() {
       throw new Error("伺服器回應的資源清單格式無效。");
     renderResources(resources);
   } catch (error) {
-    if (requestNumber === state.requestNumber) showResourceLoadError(error);
+    if (requestNumber === state.requestNumber)
+      showResourceLoadError(new Error(authenticatedErrorMessage(error)));
   }
 }
 
@@ -339,7 +354,7 @@ async function restoreSession() {
     sessionStorage.removeItem(sessionKey);
     state.user = null;
     updateAccountControls();
-    showMessage(`無法確認登入狀態：${error.message} 請重新登入。`, "error");
+    showMessage("登入狀態已失效，請重新登入。", "error");
   }
 }
 
@@ -419,7 +434,7 @@ async function submitResource(event) {
     state.editingResourceId = null;
     await loadResources();
   } catch (error) {
-    setDialogError("resource-form-error", error.message);
+    setDialogError("resource-form-error", authenticatedErrorMessage(error));
   } finally {
     submit.disabled = false;
   }
@@ -439,7 +454,7 @@ async function deleteResource(resource) {
     showMessage("資源已刪除。");
     await loadResources();
   } catch (error) {
-    showMessage(`無法刪除資源：${error.message}`, "error");
+    showMessage(`無法刪除資源：${authenticatedErrorMessage(error)}`, "error");
   }
 }
 
@@ -509,7 +524,7 @@ async function openResourceDetails(id) {
     const errorMessage = element(
       "p",
       "form-error",
-      `無法載入資源：${error.message}`,
+      `無法載入資源：${authenticatedErrorMessage(error)}`,
     );
     errorMessage.setAttribute("role", "alert");
     byId("detail-title").textContent = "資源內容";

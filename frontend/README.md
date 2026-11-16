@@ -7,12 +7,12 @@
 編輯 `src/config.mjs`：
 
 ```js
-export const STUDENT_ID_1 = "STUDENT_ID_1";
-export const STUDENT_ID_2 = "STUDENT_ID_2";
+export const STUDENT_ID_1 = "250195835";
+export const STUDENT_ID_2 = "250266838";
 export const API_BASE_URL = "";
 ```
 
-將兩個 placeholder 換成實際學號。學號會顯示在頁首和頁尾，亦會放入預設 API 路徑。預設值會呼叫：
+目前設定為組員學號 250195835 和 250266838。學號會顯示在頁首和頁尾，亦會放入預設 API 路徑。預設值會呼叫：
 
 ```text
 ../API/{STUDENT_ID_1}/{STUDENT_ID_2}/...

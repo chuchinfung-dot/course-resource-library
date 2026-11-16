@@ -110,14 +110,37 @@ test("API client sends bearer credentials and unwraps successful data", async ()
   assert.equal(observedRequest.options.body, '{"title":"Notes"}');
 });
 
+test("resource field limits match the API and schema", () => {
+  const base = {
+    subject: "資訊科技",
+    type: "課程",
+    description: "有效簡介",
+    url: "https://example.edu/course",
+  };
+  assert.equal(core.validateResource({ ...base, title: "題".repeat(200) }).title, undefined);
+  assert.ok(core.validateResource({ ...base, title: "題".repeat(201) }).title);
+  assert.equal(
+    core.validateResource({ ...base, title: "題", description: "述".repeat(5000) }).description,
+    undefined,
+  );
+  assert.ok(
+    core.validateResource({ ...base, title: "題", description: "述".repeat(5001) }).description,
+  );
+});
+
 test("API client surfaces the server error message instead of hiding failures", async () => {
   const api = core.createApiClient({
     baseUrl: "/API/ID1/ID2",
     fetchImpl: async () => ({
       ok: false,
+      status: 401,
       json: async () => ({ error: { message: "連線已拒絕。" } }),
     }),
   });
 
-  await assert.rejects(api.request("resources"), /連線已拒絕。/);
+  await assert.rejects(api.request("resources"), (error) => {
+    assert.match(error.message, /連線已拒絕。/);
+    assert.equal(error.status, 401);
+    return true;
+  });
 });

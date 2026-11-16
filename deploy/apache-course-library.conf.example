@@ -1,0 +1,36 @@
+# Apache site for 課伴庫 on Ubuntu.
+# Install as /etc/apache2/sites-available/course-library.conf, then:
+#   sudo a2ensite course-library && sudo apache2ctl configtest && sudo systemctl reload apache2
+# Replace every REPLACE_ value and keep the file root-readable only:
+#   sudo chown root:www-data /etc/apache2/sites-available/course-library.conf
+#   sudo chmod 640 /etc/apache2/sites-available/course-library.conf
+
+Listen 8081
+
+<VirtualHost *:8081>
+    ServerName REPLACE_WITH_SERVER_NAME_OR_IP
+    ServerAdmin webmaster@localhost
+    DocumentRoot /var/www/course-library
+
+    <Directory /var/www/course-library>
+        Options -Indexes +FollowSymLinks
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    # Defence in depth: PHP source and the schema must never be downloadable.
+    <Directory /var/www/course-library/PHP>
+        Require all denied
+    </Directory>
+
+    SetEnv STUDENT_ID_1 REPLACE_WITH_FIRST_STUDENT_ID
+    SetEnv STUDENT_ID_2 REPLACE_WITH_SECOND_STUDENT_ID
+    SetEnv DB_HOST 127.0.0.1
+    SetEnv DB_PORT 3306
+    SetEnv DB_NAME course_library
+    SetEnv DB_USER course_app
+    SetEnv DB_PASSWORD REPLACE_WITH_APP_PASSWORD
+
+    ErrorLog ${APACHE_LOG_DIR}/course-library-error.log
+    CustomLog ${APACHE_LOG_DIR}/course-library-access.log combined
+</VirtualHost>

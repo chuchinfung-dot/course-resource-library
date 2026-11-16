@@ -27,9 +27,11 @@ export function createApiClient({ baseUrl, tokenProvider = () => "", fetchImpl =
       }
 
       if (!response.ok) {
-        throw new Error(
+        const error = new Error(
           payload?.error?.message || `API request failed (${response.status || "unknown status"}).`,
         );
+        error.status = response.status;
+        throw error;
       }
       if (!payload || !Object.hasOwn(payload, "data")) {
         throw new Error("伺服器回應格式無效，請稍後再試。");
@@ -62,12 +64,13 @@ export function validateResource(fields) {
   const url = typeof fields?.url === "string" ? fields.url.trim() : "";
 
   if (!title) errors.title = "請輸入資源標題。";
-  else if (title.length > 120) errors.title = "標題不可超過 120 個字。";
+  else if (Array.from(title).length > 200)
+    errors.title = "標題不可超過 200 個字。";
   if (!SUBJECTS.includes(fields?.subject)) errors.subject = "請選擇有效科目。";
   if (!RESOURCE_TYPES.includes(fields?.type)) errors.type = "請選擇有效類型。";
   if (!description) errors.description = "請輸入資源簡介。";
-  else if (description.length > 1000)
-    errors.description = "簡介不可超過 1000 個字。";
+  else if (Array.from(description).length > 5000)
+    errors.description = "簡介不可超過 5000 個字。";
   if (!isSafeExternalUrl(url))
     errors.url = "請輸入以 http:// 或 https:// 開頭的有效網址。";
 

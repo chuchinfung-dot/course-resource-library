@@ -16,6 +16,7 @@ Do not deploy with the `PHP/` directory publicly readable. From the project root
 
 1. Install the backend dependency: `cd API && composer install --no-dev --optimize-autoloader`.
 2. Create a MariaDB database and an application user with only the permissions needed by the app. Select that database, then import `PHP/schema.sql` (the SQL creates tables in the selected database). Set `DB_NAME` to that database name.
+   After importing the schema, set `SEED_USER_PASSWORD` and `SEED_ADMIN_PASSWORD` (8–72 bytes) and run `php PHP/seed.php` to create the three demo accounts and nine demo resources. The seed is idempotent for users and skips resources whose URL already exists for the same owner.
 3. Configure the environment variables in the Apache virtual host or a protected server environment file. Do not put credentials in the repository or web root. Copy the variable names from `.env.example`; set the real `STUDENT_ID_1` and `STUDENT_ID_2`, plus `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD`. Both student IDs are mandatory, distinct, and must replace the example values. The API rejects paths with a different pair/order. Make the same database environment available to the CLI process when provisioning the administrator.
 4. Ensure Apache serves the project root (or maps `/API/` to this directory), honors the `API/.htaccess` rewrite rules, enforces the `PHP/` denial above, and forwards the `Authorization` header to PHP. Use HTTPS for deployed use.
 5. From a terminal with the database environment configured, run `php PHP/create-admin.php` from the project root to create the administrator interactively. The password is entered with terminal echo disabled; it is not accepted as a command-line argument, printed, or logged. The username must not already exist. Public registration always creates a `user`.
@@ -44,4 +45,8 @@ Registration usernames are 3-32 ASCII letters, numbers, or underscores. Password
 
 ## Validation status
 
-The Flight base-path behavior was checked against `flight/net/Request.php`, and a source-level route-normalization check exposed and then verified the route-prefix fix. The implementation was not executable in the authoring environment because PHP, Composer, and MariaDB clients are unavailable. Install/configure them on the target host before running API smoke tests; no PHP/API test pass is claimed. Unhandled exceptions log only their class and source basename/line; exception messages, traces, request data, passwords, and tokens are not logged.
+Deployed and tested on the provided Ubuntu Server VM (Ubuntu 26.04.1, Apache 2.4.66, PHP 8.5.11, MariaDB 11.8.6). The live integration suite passes 11 tests with the expired-token case skipped unless `EXPIRED_TOKEN` is supplied; an expired token was also inserted directly into `api_tokens` and verified to return `401`. The same suite passes against the local Docker stack (PHP 8.3, MariaDB 11.4).
+
+`API/index.php` sets `pcre.jit=0` before Flight starts. Some Apache/PHP builds cannot allocate PCRE JIT executable memory; Flight turns the resulting warning into an exception and returns `500`. Disabling JIT for this API is safe because the router's regular expressions are small.
+
+Unhandled exceptions log only their class and source basename/line; exception messages, traces, request data, passwords, and tokens are not logged.

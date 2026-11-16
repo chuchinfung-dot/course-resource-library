@@ -74,7 +74,7 @@ function api_check_student_ids(string $first, string $second): void
 {
     [$expectedFirst, $expectedSecond] = api_student_ids();
     if (!hash_equals($expectedFirst, $first) || !hash_equals($expectedSecond, $second)) {
-        api_error(404, 'API path not found.');
+        api_error(404, '找不到這個 API 路徑。');
     }
 }
 
@@ -82,15 +82,15 @@ function api_request_data(): array
 {
     $body = file_get_contents('php://input');
     if ($body === false || strlen($body) > 65536) {
-        api_error(422, 'Request body is invalid or too large.');
+        api_error(422, '請求內容無效或過大。');
     }
     try {
         $value = json_decode($body, false, 512, JSON_THROW_ON_ERROR);
     } catch (JsonException $exception) {
-        api_error(422, 'Request body must be valid JSON.');
+        api_error(422, '請求內容必須是有效的 JSON。');
     }
     if (!is_object($value)) {
-        api_error(422, 'Request body must be a JSON object.');
+        api_error(422, '請求內容必須是 JSON 物件。');
     }
     return get_object_vars($value);
 }
@@ -98,11 +98,11 @@ function api_request_data(): array
 function api_required_string(array $data, string $key, int $maxLength, bool $allowEmpty = false): string
 {
     if (!array_key_exists($key, $data) || !is_string($data[$key])) {
-        api_error(422, "Field '{$key}' must be a string.");
+        api_error(422, "欄位「{$key}」必須是文字。");
     }
     $value = trim($data[$key]);
     if ((!$allowEmpty && $value === '') || api_string_length($value) > $maxLength) {
-        api_error(422, "Field '{$key}' is empty or too long.");
+        api_error(422, "欄位「{$key}」不可留空或過長。");
     }
     return $value;
 }
@@ -111,7 +111,7 @@ function api_required_password(array $data): string
 {
     if (!isset($data['password']) || !is_string($data['password'])
         || strlen($data['password']) < 8 || strlen($data['password']) > 72) {
-        api_error(422, 'Password must be 8-72 bytes.');
+        api_error(422, '密碼必須為 8 至 72 個位元組。');
     }
     return $data['password'];
 }
@@ -139,7 +139,7 @@ function api_bearer_token(): string
         $header = $headers['Authorization'] ?? $headers['authorization'] ?? '';
     }
     if (!preg_match('/^Bearer ([a-f0-9]{64})$/i', $header, $matches)) {
-        api_error(401, 'A valid bearer token is required.');
+        api_error(401, '需要有效的 Bearer token。');
     }
     return strtolower($matches[1]);
 }
@@ -158,7 +158,7 @@ function api_authenticated_user(PDO $pdo): array
     $statement->execute(['token_hash' => $hash]);
     $user = $statement->fetch();
     if (!$user) {
-        api_error(401, 'Bearer token is invalid or expired.');
+        api_error(401, 'Bearer token 無效或已過期。');
     }
     $user['id'] = (int) $user['id'];
     return $user;
@@ -186,14 +186,14 @@ function api_validate_resource(array $data): array
     $description = api_required_string($data, 'description', 5000, true);
     $url = api_required_string($data, 'url', 2048);
     if (!in_array($subject, API_SUBJECTS, true)) {
-        api_error(422, 'Subject is not supported.');
+        api_error(422, '不支援這個科目。');
     }
     if (!in_array($type, API_RESOURCE_TYPES, true)) {
-        api_error(422, 'Resource type is not supported.');
+        api_error(422, '不支援這個資源類型。');
     }
     if (!filter_var($url, FILTER_VALIDATE_URL)
         || !in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true)) {
-        api_error(422, 'URL must be a valid HTTP or HTTPS URL.');
+        api_error(422, '網址必須是有效的 HTTP 或 HTTPS 網址。');
     }
     return [
         'title' => $title,
@@ -208,7 +208,7 @@ function api_resource_id(string $value): int
 {
     $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if ($id === false) {
-        api_error(422, 'Resource ID must be a positive integer.');
+        api_error(422, '資源 ID 必須是正整數。');
     }
     return $id;
 }
@@ -236,7 +236,7 @@ function api_resource(PDO $pdo, int $id): ?array
 function api_require_resource_manager(array $user, array $resource): void
 {
     if ($user['role'] !== 'admin' && $user['id'] !== $resource['owner_id']) {
-        api_error(403, 'You may only manage resources you own.');
+        api_error(403, '你只可以管理自己分享的資源。');
     }
 }
 
@@ -261,7 +261,7 @@ Flight::map('error', static function (Throwable $exception): void {
         basename($exception->getFile()),
         $exception->getLine()
     ));
-    api_error(500, 'An unexpected server error occurred.');
+    api_error(500, '伺服器發生未預期的錯誤。');
 });
 
 api_route('POST', '/auth/register', static function (): void {
@@ -269,7 +269,7 @@ api_route('POST', '/auth/register', static function (): void {
     $username = api_required_string($data, 'username', 32);
     $password = api_required_password($data);
     if (!preg_match('/^[A-Za-z0-9_]{3,32}$/', $username)) {
-        api_error(422, 'Username must be 3–32 letters, numbers, or underscores.');
+        api_error(422, '使用者名稱必須為 3 至 32 個英文字母、數字或底線。');
     }
 
     $pdo = api_database();
@@ -285,7 +285,7 @@ api_route('POST', '/auth/register', static function (): void {
         ]);
     } catch (PDOException $exception) {
         if ($exception->getCode() === '23000') {
-            api_error(409, 'Username is already in use.');
+            api_error(409, '使用者名稱已被使用。');
         }
         throw $exception;
     }
@@ -309,7 +309,7 @@ api_route('POST', '/auth/login', static function (): void {
     $statement->execute(['username' => $username]);
     $row = $statement->fetch();
     if (!$row || !password_verify($password, $row['password_hash'])) {
-        api_error(401, 'Username or password is incorrect.');
+        api_error(401, '使用者名稱或密碼不正確。');
     }
     $user = api_user_public($row);
     api_success([
@@ -337,7 +337,7 @@ api_route('GET', '/resources', static function (): void {
     $search = $_GET['search'] ?? null;
     if ($search !== null) {
         if (!is_string($search) || api_string_length($search) > 200) {
-            api_error(422, 'Search must be a string of at most 200 characters.');
+            api_error(422, '搜尋字串不可超過 200 個字。');
         }
         if (trim($search) !== '') {
             $escaped = strtr(trim($search), ['!' => '!!', '%' => '!%', '_' => '!_']);
@@ -350,7 +350,7 @@ api_route('GET', '/resources', static function (): void {
         $value = $_GET[$field] ?? null;
         if ($value !== null) {
             if (!is_string($value) || !in_array($value, $allowed, true)) {
-                api_error(422, ucfirst($field) . ' filter is not supported.');
+                api_error(422, '不支援這個' . ($field === 'subject' ? '科目' : '資源類型') . '篩選。');
             }
             $filters[] = "r.{$field} = :{$field}";
             $parameters[$field] = $value;
@@ -378,7 +378,7 @@ api_route('GET', '/resources', static function (): void {
 api_route('GET', '/resources/@id', static function ($id): void {
     $resource = api_resource(api_database(), api_resource_id((string) $id));
     if ($resource === null) {
-        api_error(404, 'Resource not found.');
+        api_error(404, '找不到資源。');
     }
     api_success($resource);
 });
