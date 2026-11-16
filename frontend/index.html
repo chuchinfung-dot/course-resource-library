@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173f43">
+    <meta name="description" content="同學一起分享課程筆記、教學網站、影片和公開課程。">
+    <title>課伴庫｜學習資源分享</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="brand" href="./" aria-label="課伴庫首頁">
+          <span class="brand-mark" aria-hidden="true">課</span>
+          <span class="brand-name">課伴庫</span>
+        </a>
+        <div class="student-ids" aria-label="組員學號">
+          <span class="student-ids-label">組員學號</span>
+          <span id="student-id-1">STUDENT_ID_1</span>
+          <span class="id-divider" aria-hidden="true">/</span>
+          <span id="student-id-2">STUDENT_ID_2</span>
+        </div>
+        <nav class="account-nav" aria-label="帳戶">
+          <span id="account-name" class="account-name" hidden></span>
+          <button id="login-open" class="button button-quiet" type="button" data-auth-open="login">登入</button>
+          <button id="register-open" class="button button-light" type="button" data-auth-open="register">建立帳戶</button>
+          <button id="logout-button" class="button button-quiet" type="button" hidden>登出</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro page-width" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="intro-kicker">同學整理的學習索引</p>
+          <h1 id="page-title">找到下一個<br>學得更好的入口。</h1>
+          <p class="intro-description">課程、筆記和教學資源放在一起，讓有用的資料不只留在一個人的書籤裡。</p>
+        </div>
+        <aside class="sharing-note" aria-label="分享提醒">
+          <span class="note-icon" aria-hidden="true">↗</span>
+          <p>分享連結即可。<br>轉載教材前，先確認授權。</p>
+        </aside>
+      </section>
+
+      <section class="library page-width" aria-label="學習資源">
+        <aside class="filter-panel">
+          <div class="filter-heading">
+            <h2>找資源</h2>
+            <span class="filter-mark" aria-hidden="true"></span>
+          </div>
+          <form id="filters-form" class="filter-form">
+            <label for="search-input">關鍵字</label>
+            <input id="search-input" name="search" type="search" placeholder="搜尋標題或簡介" autocomplete="off">
+
+            <label for="subject-filter">科目</label>
+            <select id="subject-filter" name="subject">
+              <option value="">所有科目</option>
+              <option value="資訊科技">資訊科技</option>
+              <option value="數學">數學</option>
+              <option value="科學">科學</option>
+              <option value="其他">其他</option>
+            </select>
+
+            <label for="type-filter">資源類型</label>
+            <select id="type-filter" name="type">
+              <option value="">所有類型</option>
+              <option value="課程">課程</option>
+              <option value="教學網站">教學網站</option>
+              <option value="影片">影片</option>
+              <option value="筆記">筆記</option>
+            </select>
+
+            <button id="clear-filters" class="text-button clear-filters" type="button">清除篩選</button>
+          </form>
+          <div class="filter-footnote">
+            <span aria-hidden="true">✳</span>
+            <p>每個連結都是同學親自整理，內容以來源網站為準。</p>
+          </div>
+        </aside>
+
+        <div class="resource-column">
+          <div class="resource-heading">
+            <div>
+              <p class="section-caption">共用書架</p>
+              <h2>學習資源</h2>
+            </div>
+            <span id="resource-count" class="resource-count" aria-live="polite"></span>
+            <button id="share-button" class="button button-primary" type="button">＋ 分享資源</button>
+          </div>
+          <p id="global-message" class="global-message" role="status" aria-live="polite" hidden></p>
+          <p id="results-state" class="results-state" role="status" aria-live="polite">正在載入資源…</p>
+          <ul id="resource-list" class="resource-list" aria-label="資源列表"></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <div class="page-width footer-inner">
+        <span>課伴庫　・　同學互助整理</span>
+        <span class="footer-ids">組員學號：<span id="footer-student-id-1">STUDENT_ID_1</span> ／ <span id="footer-student-id-2">STUDENT_ID_2</span></span>
+      </div>
+    </footer>
+
+    <dialog id="auth-dialog" class="app-dialog" aria-labelledby="auth-title">
+      <form id="auth-form" class="dialog-form" novalidate>
+        <div class="dialog-heading">
+          <div>
+            <p class="section-caption">你的學習帳戶</p>
+            <h2 id="auth-title">登入課伴庫</h2>
+          </div>
+          <button class="icon-button" type="button" data-dialog-close aria-label="關閉">×</button>
+        </div>
+        <div class="auth-modes" role="group" aria-label="選擇帳戶操作">
+          <button type="button" class="mode-button is-active" data-auth-mode="login" aria-pressed="true">登入</button>
+          <button type="button" class="mode-button" data-auth-mode="register" aria-pressed="false">建立帳戶</button>
+        </div>
+        <label for="auth-username">使用者名稱</label>
+        <input id="auth-username" name="username" autocomplete="username" required maxlength="32">
+        <p class="field-hint">3 至 32 個 ASCII 英文字母、數字或底線。</p>
+        <p class="field-error" data-error-for="username" hidden></p>
+        <label for="auth-password">密碼</label>
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" required>
+        <p class="field-error" data-error-for="password" hidden></p>
+        <p class="field-hint">登入及註冊密碼須為 8 至 72 個 UTF-8 位元組。</p>
+        <p id="auth-error" class="form-error" role="alert" hidden></p>
+        <button id="auth-submit" class="button button-primary dialog-submit" type="submit">登入</button>
+        <p class="dialog-note">新帳戶會以一般用戶身份建立。</p>
+      </form>
+    </dialog>
+
+    <dialog id="resource-dialog" class="app-dialog" aria-labelledby="resource-dialog-title">
+      <form id="resource-form" class="dialog-form" novalidate>
+        <div class="dialog-heading">
+          <div>
+            <p class="section-caption">分享實用資料</p>
+            <h2 id="resource-dialog-title">新增資源</h2>
+          </div>
+          <button class="icon-button" type="button" data-dialog-close aria-label="關閉">×</button>
+        </div>
+        <label for="resource-title">資源標題 <span class="required-mark">必填</span></label>
+        <input id="resource-title" name="title" maxlength="120" required>
+        <p class="field-error" data-error-for="title" hidden></p>
+
+        <div class="field-pair">
+          <div>
+            <label for="resource-subject">科目</label>
+            <select id="resource-subject" name="subject" required>
+              <option value="">選擇科目</option>
+              <option value="資訊科技">資訊科技</option>
+              <option value="數學">數學</option>
+              <option value="科學">科學</option>
+              <option value="其他">其他</option>
+            </select>
+            <p class="field-error" data-error-for="subject" hidden></p>
+          </div>
+          <div>
+            <label for="resource-type">資源類型</label>
+            <select id="resource-type" name="type" required>
+              <option value="">選擇類型</option>
+              <option value="課程">課程</option>
+              <option value="教學網站">教學網站</option>
+              <option value="影片">影片</option>
+              <option value="筆記">筆記</option>
+            </select>
+            <p class="field-error" data-error-for="type" hidden></p>
+          </div>
+        </div>
+
+        <label for="resource-description">簡介</label>
+        <textarea id="resource-description" name="description" maxlength="1000" rows="4" required></textarea>
+        <p class="field-error" data-error-for="description" hidden></p>
+
+        <label for="resource-url">資源網址</label>
+        <input id="resource-url" name="url" type="url" inputmode="url" placeholder="https://…" maxlength="2048" required>
+        <p class="field-error" data-error-for="url" hidden></p>
+        <p class="field-hint">只接受以 http:// 或 https:// 開頭的網址。</p>
+        <p id="resource-form-error" class="form-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button class="button button-secondary" type="button" data-dialog-close>取消</button>
+          <button id="resource-submit" class="button button-primary" type="submit">發布資源</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="detail-dialog" class="app-dialog detail-dialog" aria-labelledby="detail-title">
+      <div id="detail-content" class="dialog-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="section-caption">資源內容</p>
+            <h2 id="detail-title">資源內容</h2>
+          </div>
+          <button class="icon-button" type="button" data-dialog-close aria-label="關閉">×</button>
+        </div>
+        <div id="detail-body">
+          <p class="results-state" role="status">選取資源以查看內容。</p>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="./src/app.mjs"></script>
+  </body>
+</html>

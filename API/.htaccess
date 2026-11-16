@@ -1,0 +1,18 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /API/
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteRule ^(vendor|bin)(/|$) - [F,L,NC]
+    RewriteRule ^(composer\.(json|lock)|README\.md|schema\.sql|\.env.*)$ - [F,L,NC]
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<FilesMatch "^(composer\.(json|lock)|README\.md|schema\.sql|\.env.*)$">
+    Require all denied
+</FilesMatch>

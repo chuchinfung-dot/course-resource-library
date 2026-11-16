@@ -1,0 +1,11 @@
+{
+  "name": "eme4172/resource-sharing-api",
+  "description": "Flight PHP and MariaDB backend for the course resource sharing platform",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "ext-pdo": "*",
+    "ext-pdo_mysql": "*",
+    "flightphp/core": "^3.0"
+  }
+}
