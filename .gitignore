@@ -12,3 +12,7 @@ API/vendor/
 .buildx/
 submission/
 .tools/
+
+# Word / Office lock files (~$ prefix)
+~$*
+Report/~$*
